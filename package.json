@@ -38,27 +38,44 @@
   },
   "scripts": {
     "build": "pkg-utils build --strict --check",
+    "check:fallow": "fallow dead-code",
+    "check:format": "oxfmt --check .",
+    "check:knip": "NODE_OPTIONS=\"$NODE_OPTIONS --conditions=source\" knip",
+    "check:lint": "oxlint",
     "check:types": "tsc",
     "check:types:watch": "tsc --watch",
-    "clean": "del .turbo && del lib && del node_modules",
+    "clean": "del dist && del node_modules",
     "dev": "pkg-utils watch",
-    "prepublishOnly": "turbo run build",
+    "format": "oxfmt .",
+    "lint:fix": "oxlint --fix",
+    "prepublishOnly": "pnpm build",
+    "release": "pnpm build && changeset publish",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest watch"
   },
   "dependencies": {
-    "@portabletext/schema": "workspace:^",
-    "@sanity/types": "catalog:"
+    "@portabletext/schema": "^3.1.2",
+    "@sanity/types": "^6.9.1 || ^7.0.0"
   },
   "devDependencies": {
-    "@sanity/pkg-utils": "catalog:tooling",
-    "@sanity/schema": "catalog:",
-    "@sanity/tsconfig": "catalog:tooling",
-    "typescript": "catalog:tooling",
-    "vite": "catalog:tooling",
-    "vitest": "catalog:tooling"
+    "@changesets/changelog-github": "^1.0.1",
+    "@changesets/cli": "^3.0.3",
+    "@sanity/pkg-utils": "^14.0.0",
+    "@sanity/schema": "^6.9.1",
+    "@sanity/tsconfig": "^2.2.1",
+    "@types/node": "^26",
+    "del-cli": "^8.0.1",
+    "fallow": "3.48.0",
+    "knip": "6.48.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "pkg-pr-new": "^0.0.94",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
   },
   "engines": {
     "node": ">=22.12"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }

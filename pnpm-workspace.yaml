@@ -1,0 +1,20 @@
+allowBuilds:
+  esbuild: false
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - "@sanity/*"
+  - "@types/*"
+  - "@typescript/*"
+  - oxlint
+  - "@oxlint/*"
+  - oxfmt
+  - "@oxfmt/*"
+  - fallow@3.48.0
+  - "@fallow-cli/*"
+  - knip@6.48.0
+  # `@sanity/schema` requires `get-it@^9.8.0`, and the scope exclusion above
+  # covers `@sanity/*` itself but not what it resolves underneath
+  - get-it@9.8.0
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - rxjs@7.8.2
