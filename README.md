@@ -153,7 +153,7 @@ Sanity has no notion of a nested block inheriting from an enclosing block, so
 an undeclared property resolves to Sanity's defaults for that block. Declare
 whatever a container should allow on the block member itself. The resulting
 `Schema` follows the resolution rules documented in
-[`@portabletext/schema`](../schema/README.md#containers-and-sub-schemas).
+[`@portabletext/schema`](https://github.com/portabletext/editor/tree/main/packages/schema#containers-and-sub-schemas).
 
 #### Recursive schemas
 
