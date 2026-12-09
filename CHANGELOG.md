@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.0.4
+
+### Patch Changes
+
+- [#2](https://github.com/portabletext/sanity-bridge/pull/2) [`e5e0a70`](https://github.com/portabletext/sanity-bridge/commit/e5e0a70fbebf5cd9a28e78fcce286abfdd09ee11) Thanks [@christianhg](https://github.com/christianhg)! - fix: move the package's source to portabletext/sanity-bridge
+  
+  The source now lives in [its own repository](https://github.com/portabletext/sanity-bridge) instead of the portabletext/editor monorepo, and the package's repository and issue links point there.
+
 ## 5.0.3
 
 ### Patch Changes
