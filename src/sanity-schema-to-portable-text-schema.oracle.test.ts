@@ -47,6 +47,16 @@ describe('conversion oracle', () => {
     }
     const sameNamePick = <T>(items: Array<T>): T =>
       items[Math.floor(sameNameRandom() * items.length)]!
+    // Text block members with their own name draw from a third sequence,
+    // for the same reason.
+    let renamedSeed = 4242
+    const renamedRandom = () => {
+      renamedSeed = (renamedSeed * 16807) % 2147483647
+      return renamedSeed / 2147483647
+    }
+    const blockNames = ['block', 'paragraph', 'line']
+    const renamedPick = <T>(items: Array<T>): T =>
+      items[Math.floor(renamedRandom() * items.length)]!
 
     for (let round = 0; round < 40; round++) {
       // Sized so the recursive reference stays comparable: block <->
@@ -136,8 +146,18 @@ describe('conversion oracle', () => {
             fields: [{name: 'nested', type: 'string'}],
           }
         })
+        if (renamedRandom() < 0.3) {
+          // A nested Portable Text field whose text block member may
+          // have its own name.
+          fields.push({
+            name: 'renamedContent',
+            type: 'array',
+            of: [{type: 'block', name: renamedPick(blockNames)}],
+          })
+        }
         return {name: typeName, type: 'object', fields}
       })
+      const rootBlockName = renamedPick(blockNames)
 
       // Inline declarations nested inside a same-named inline declaration
       // with different fields, sometimes named like a top-level type and
@@ -182,6 +202,7 @@ describe('conversion oracle', () => {
         of: [
           {
             type: 'block',
+            ...(rootBlockName === 'block' ? {} : {name: rootBlockName}),
             marks: {
               annotations: [
                 {
@@ -302,6 +323,7 @@ describe('conversion oracle', () => {
  * ```
  */
 let referenceRootBlockObjects = new Set<SchemaType>()
+let referenceRootBlockName = 'block'
 let referenceActiveAnonymousObjects = new Set<SchemaType>()
 
 function referenceSanitySchemaToPortableTextSchema(
@@ -371,6 +393,7 @@ function sanitySchemaTypeToSchema(
   const memo = new Map<SchemaType, OfDefinition>()
 
   referenceRootBlockObjects = new Set<SchemaType>(blockObjectTypes)
+  referenceRootBlockName = blockType.name
   referenceActiveAnonymousObjects = new Set<SchemaType>()
 
   return {
@@ -470,6 +493,9 @@ function resolveBlockOfMember(
 
   return {
     type: 'block',
+    ...(blockType.name === referenceRootBlockName
+      ? {}
+      : {name: blockType.name}),
     styles: (Array.isArray(styleList) ? styleList : [])
       .filter((style: BlockStyleDefinition) => style.value)
       .map((style: BlockStyleDefinition) => ({
