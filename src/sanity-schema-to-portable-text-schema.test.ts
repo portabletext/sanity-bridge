@@ -1331,6 +1331,41 @@ describe(sanitySchemaToPortableTextSchema.name, () => {
     })
   })
 
+  test('a container block member with its own name keeps that name', () => {
+    const calloutType = defineType({
+      type: 'object',
+      name: 'callout',
+      fields: [
+        defineField({
+          type: 'array',
+          name: 'content',
+          of: [defineArrayMember({type: 'block', name: 'paragraph'})],
+        }),
+      ],
+    })
+    const portableTextType = defineType({
+      type: 'array',
+      name: 'body',
+      of: [
+        defineArrayMember({type: 'block', name: 'block'}),
+        defineArrayMember({type: 'callout'}),
+      ],
+    })
+
+    const compiled = SanitySchema.compile({
+      types: [portableTextType, calloutType],
+    })
+    const schema = sanitySchemaToPortableTextSchema(compiled.get('body'))
+
+    const contentField = schema.blockObjects
+      ?.find((blockObject) => blockObject.name === 'callout')
+      ?.fields?.find((field) => field.name === 'content') as
+      | {of: ReadonlyArray<OfDefinition>}
+      | undefined
+
+    expect(contentField?.of.map((member) => member.name)).toEqual(['paragraph'])
+  })
+
   test('the restriction is honored at arbitrary nesting depth', () => {
     // table → row → cell → content[block]. The deepest block-member
     // strips every mark and every style except `normal`. The PR's

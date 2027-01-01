@@ -120,12 +120,14 @@ function sanitySchemaTypeToSchema(
       annotations,
       blockObjectTypes,
       inlineObjectTypes,
+      blockType.name,
     ) ??
     convertMemberTypes(
       'bounded',
       annotations,
       blockObjectTypes,
       inlineObjectTypes,
+      blockType.name,
     )
 
   return {
@@ -181,18 +183,21 @@ function convertMemberTypes(
   annotations: ReadonlyArray<ObjectSchemaType>,
   blockObjectTypes: ReadonlyArray<ObjectSchemaType>,
   inlineObjectTypes: ReadonlyArray<ObjectSchemaType>,
+  rootBlockName: string,
 ): ConvertedMemberTypes | undefined
 function convertMemberTypes(
   mode: 'bounded',
   annotations: ReadonlyArray<ObjectSchemaType>,
   blockObjectTypes: ReadonlyArray<ObjectSchemaType>,
   inlineObjectTypes: ReadonlyArray<ObjectSchemaType>,
+  rootBlockName: string,
 ): ConvertedMemberTypes
 function convertMemberTypes(
   mode: ConversionMode,
   annotations: ReadonlyArray<ObjectSchemaType>,
   blockObjectTypes: ReadonlyArray<ObjectSchemaType>,
   inlineObjectTypes: ReadonlyArray<ObjectSchemaType>,
+  rootBlockName: string,
 ): ConvertedMemberTypes | undefined {
   // Sanity compiles a shared canonical type instance for each named type,
   // so the same member instance is reached through every position that
@@ -226,6 +231,7 @@ function convertMemberTypes(
     rootBlockObjects: new Set<SchemaType>(blockObjectTypes),
     rootAnnotations: annotations,
     rootInlineObjects: inlineObjectTypes,
+    rootBlockName,
   }
   const rootInheritance =
     mode === 'bounded' ? INHERITS_ROOT_LISTS : INHERITS_NOTHING
@@ -361,6 +367,12 @@ type Conversion = {
   rootBlockObjects: Set<SchemaType>
   rootAnnotations: ReadonlyArray<ObjectSchemaType>
   rootInlineObjects: ReadonlyArray<ObjectSchemaType>
+  /**
+   * The root text block's name. A nested `{type: 'block'}` member with
+   * another name stores its text blocks under that name, so its definition
+   * carries the name; one without a name resolves to this one.
+   */
+  rootBlockName: string
 }
 
 /**
@@ -785,6 +797,9 @@ function scheduleBlockOfMember(
 
   const definition: BlockOfDefinition = {
     type: 'block',
+    ...(blockType.name === conversion.rootBlockName
+      ? {}
+      : {name: blockType.name}),
     styles: (Array.isArray(styleList) ? styleList : [])
       .filter((style: BlockStyleDefinition) => style.value)
       .map((style: BlockStyleDefinition) => ({
